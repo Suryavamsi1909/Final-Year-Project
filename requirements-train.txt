@@ -1,0 +1,4 @@
+-r requirements.txt
+# TensorFlow 2.22 does not work with numpy 2.4 or newer
+tensorflow==2.22.1
+pytest==9.1.1

@@ -19,16 +19,25 @@ Cardiovascular diseases (CVDs) are the leading cause of death worldwide. Traditi
 
 ## Run It
 
-Tested with Python 3.13.
+Works with Python 3.12 and 3.13. The trained models are included.
 
 ```bash
 pip install -r requirements.txt
-python data_preprocessing.py    # prepares Dataset.csv.csv
-python train_models.py          # trains and scores the models, about a minute
 streamlit run webpage.py
 ```
 
-Run the tests with `pip install pytest`, then `python -m pytest`.
+To train the models again, or run the tests:
+
+```bash
+pip install -r requirements-train.txt
+python data_preprocessing.py    # prepares Dataset.csv.csv
+python train_models.py          # trains and scores the models, about a minute
+python -m pytest
+```
+
+## Put It Online
+
+On [Streamlit Community Cloud](https://share.streamlit.io), sign in with GitHub and choose **Create app**. Pick this repository, the `main` branch and `webpage.py`, then deploy.
 
 ## Tech Stack
 
@@ -36,7 +45,7 @@ Run the tests with `pip install pytest`, then `python -m pytest`.
 - **Streamlit** (server and live updates), with a custom HTML, CSS and JavaScript page
 - **Pandas**, **NumPy**
 - **fpdf2** (for report generation)
-- **Joblib** (for model serialization)
+- **Joblib** (for model serialization). TensorFlow is only needed for training; the app runs the neural network with NumPy.
 
 ## Machine Learning Models Used
 
@@ -72,6 +81,7 @@ Scores on 63,959 test rows that were not used for training or for choosing cut-o
 | `data_preprocessing.py`, `train_models.py` | Prepare the data, then train and score the models |
 | `predict.py` | Estimates, live partial estimates and explanations |
 | `view.py`, `report.py` | What the page shows, and the PDF |
+| `models/` | The trained models the app uses |
 | `webpage.py`, `ui/` | The Streamlit app and its page |
 | `heart_shape.py` | Places the 1,000 people (`ui/people.json`). Needs a rerun only to change the shape. |
 

@@ -2,6 +2,8 @@
 import base64
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import joblib
@@ -14,7 +16,7 @@ from features import (
     AGE_CATEGORIES, CATEGORICAL_FEATURES, FEATURES, QUESTIONS,
     age_to_category, calculate_bmi, to_model_inputs,
 )
-from predict import by_age, estimate, explain, load_artifacts, predict
+from predict import by_age, estimate, explain, load_artifacts, model_probabilities, predict
 from train_models import choose_threshold
 from view import EFFECT_LABELS, build_view
 
@@ -105,10 +107,7 @@ def test_choose_threshold():
 def test_probabilities_match_real_rates():
     """Among test people given about 20% risk, about 20% should have heart disease."""
     _, _, X_test, _, _, y_test = joblib.load("dataset.pkl")
-    _, models, ffnn, _ = load_artifacts()
-    probs = [m.predict_proba(X_test)[:, 1] for m in models.values()]
-    probs.append(ffnn.predict(X_test, batch_size=4096, verbose=0)[:, 0])
-    p = np.mean(probs, axis=0)
+    p = model_probabilities(X_test)["Ensemble"]
     for low, high in [(0, 0.05), (0.05, 0.1), (0.1, 0.2), (0.2, 0.3), (0.3, 0.5)]:
         group = (p >= low) & (p < high)
         assert abs(p[group].mean() - y_test[group].mean()) < 0.03
@@ -156,6 +155,12 @@ def test_heart_has_1000_people():
     heart = json.loads((ROOT / "ui" / "people.json").read_text())
     levels = [person[2] for person in heart["people"]]
     assert len(levels) == 1000 and levels == sorted(levels) and levels[-1] <= 1
+
+
+def test_app_does_not_need_tensorflow():
+    # TensorFlow is too large for free hosting, so only training may use it
+    code = "import sys, view; view.build_view({'age': 40}); sys.exit('tensorflow' in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", code], cwd=ROOT).returncode == 0
 
 
 def test_page_loads():
