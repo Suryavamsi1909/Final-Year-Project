@@ -1,0 +1,42 @@
+{
+  "Random Forest": {
+    "threshold": 0.0988,
+    "roc_auc": 0.8352,
+    "recall": 0.789,
+    "precision": 0.2203,
+    "specificity": 0.7325,
+    "accuracy": 0.7375
+  },
+  "XGBoost": {
+    "threshold": 0.0848,
+    "roc_auc": 0.8366,
+    "recall": 0.7913,
+    "precision": 0.2226,
+    "specificity": 0.7352,
+    "accuracy": 0.7401
+  },
+  "Logistic Regression": {
+    "threshold": 0.0833,
+    "roc_auc": 0.8359,
+    "recall": 0.791,
+    "precision": 0.2217,
+    "specificity": 0.734,
+    "accuracy": 0.739
+  },
+  "Feedforward Neural Network": {
+    "threshold": 0.0812,
+    "roc_auc": 0.8392,
+    "recall": 0.7951,
+    "precision": 0.2232,
+    "specificity": 0.7349,
+    "accuracy": 0.7402
+  },
+  "Ensemble": {
+    "threshold": 0.088,
+    "roc_auc": 0.8394,
+    "recall": 0.7961,
+    "precision": 0.2242,
+    "specificity": 0.736,
+    "accuracy": 0.7413
+  }
+}

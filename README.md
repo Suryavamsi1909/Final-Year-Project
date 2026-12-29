@@ -5,27 +5,36 @@ A machine learning-powered web app designed to assess an individual’s risk of 
 
 ## Project Overview
 
-Cardiovascular diseases (CVDs) are the leading cause of death worldwide. Traditional diagnostic tools are limited, invasive, and often inaccessible to many. CardioCare provides a fast, accurate, and non-invasive solution by leveraging machine learning algorithms and demographic, lifestyle, and medical history data.
+Cardiovascular diseases (CVDs) are the leading cause of death worldwide. Traditional diagnostic tools are limited, invasive, and often inaccessible to many. CardioCare gives a quick, non-invasive risk estimate from demographic, lifestyle and medical history data. It is a student project, not a medical diagnosis.
 
 ## Key Features
 
 - AI-driven predictions using Random Forest, XGBoost, Logistic Regression, and Neural Networks.
 - Web-based interface built using **Streamlit**.
-- Predictive breakdown of possible subtypes: CAD, Arrhythmia, Valve Disease, etc.
+- Shows what each model estimated, next to the average risk in the data.
 - Generates downloadable PDF reports.
 - Custom dark/light themes with clean UI.
 
-## Demo
+## Run It
 
-Try the app locally or deploy it with tools like **Streamlit Sharing**, **Render**, or **Heroku**.
+Tested with Python 3.13.
+
+```bash
+pip install -r requirements.txt
+python data_preprocessing.py    # prepares Dataset.csv.csv
+python train_models.py          # trains and scores the models, about a minute
+streamlit run webpage.py
+```
+
+Run the tests with `pip install pytest`, then `python -m pytest`.
 
 ## Tech Stack
 
 - **Python**, **Scikit-learn**, **XGBoost**, **TensorFlow/Keras**
 - **Streamlit** (Frontend Web UI)
-- **Pandas**, **NumPy**, **Seaborn**, **Matplotlib**
-- **FPDF** (for report generation)
-- **Joblib/Pickle** (for model serialization)
+- **Pandas**, **NumPy**
+- **fpdf2** (for report generation)
+- **Joblib** (for model serialization)
 
 ## Machine Learning Models Used
 
@@ -33,13 +42,34 @@ Try the app locally or deploy it with tools like **Streamlit Sharing**, **Render
 - Random Forest
 - XGBoost (Extreme Gradient Boosting)
 - Feedforward Neural Network (FFNN)
-- Ensemble Voting Classifier
-<img width="1920" height="1024" alt="Screenshot (158)" src="https://github.com/user-attachments/assets/fc1ba158-afab-4d86-a367-183e0d683c9d" />
+- Ensemble (average of the four probabilities)
 
-<img width="1920" height="1017" alt="image" src="https://github.com/user-attachments/assets/1a130765-daad-4175-8a95-004ea546ab3a" />
+## Results
 
-<img width="1920" height="972" alt="image" src="https://github.com/user-attachments/assets/8aa05291-2f18-4901-b1ba-b5cf9145b18f" />
+Scores on 63,959 test rows that were not used for training or for choosing cut-offs:
 
-<img width="1920" height="952" alt="image" src="https://github.com/user-attachments/assets/448415c6-1a86-46a9-944e-bff4b60ac903" />
+| Model | ROC AUC | Recall | Specificity | Precision | Accuracy |
+|---|---|---|---|---|---|
+| Random Forest | 0.835 | 78.9% | 73.2% | 22.0% | 73.8% |
+| XGBoost | 0.837 | 79.1% | 73.5% | 22.3% | 74.0% |
+| Logistic Regression | 0.836 | 79.1% | 73.4% | 22.2% | 73.9% |
+| Feedforward Neural Network | 0.839 | 79.5% | 73.5% | 22.3% | 74.0% |
+| Ensemble | 0.839 | 79.6% | 73.6% | 22.4% | 74.1% |
 
-<img width="1920" height="938" alt="image" src="https://github.com/user-attachments/assets/3d50e86b-23da-4449-aa64-0e6bd1f2e794" />
+**Why accuracy is not the headline.** Only 8.6% of people in the data have heart disease, so a model that always answers "no" is 91% accurate and catches nobody. Each cut-off is instead chosen on separate validation rows to catch about 80% of real cases. The cost is false alarms: about 1 in 4 or 5 people marked high risk have heart disease.
+
+## Data
+
+`Dataset.csv.csv` has 319,795 rows and appears to be the "Personal Key Indicators of Heart Disease" dataset, based on the CDC's 2020 BRFSS survey of US adults.
+
+## Limitations
+
+- The data is self-reported and shows who already has heart disease. It does not show who will develop it.
+- It covers US adults, so results may not carry over to other countries.
+- It has no blood pressure, cholesterol or ECG values, and does not say which type of heart disease a person has.
+
+## Screenshots
+
+![Input form](docs/form.png)
+
+![Prediction result](docs/result.png)
