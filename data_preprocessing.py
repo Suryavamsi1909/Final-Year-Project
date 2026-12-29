@@ -48,14 +48,14 @@ class DataProcessor:
         )
 
         # Real people who stand in for questions a visitor has not answered yet
-        joblib.dump(X_train.sample(400, random_state=42).reset_index(drop=True), "background.pkl")
+        joblib.dump(X_train.sample(400, random_state=42).reset_index(drop=True), "models/background.pkl")
 
         # Fit on the training rows only, so nothing leaks from the other two sets
         X_train = self.preprocessor.fit_transform(X_train).astype("float32")
         X_val = self.preprocessor.transform(X_val).astype("float32")
         X_test = self.preprocessor.transform(X_test).astype("float32")
 
-        joblib.dump(self.preprocessor, "preprocessor.pkl")
+        joblib.dump(self.preprocessor, "models/preprocessor.pkl")
         joblib.dump((X_train, X_val, X_test, y_train, y_val, y_test), "dataset.pkl")
         return X_train, X_val, X_test, y_train, y_val, y_test
 

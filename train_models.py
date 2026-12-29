@@ -55,7 +55,7 @@ def train():
         random_state=42, n_jobs=-1,
     )
     rf_model.fit(X_train, y_train)
-    joblib.dump(rf_model, "rf_model.pkl", compress=3)
+    joblib.dump(rf_model, "models/rf_model.pkl", compress=3)
 
     # ------------------ XGBoost ------------------
     xgb_model = XGBClassifier(
@@ -63,12 +63,12 @@ def train():
         monotone_constraints=tuple(rising_with_age), random_state=42,
     )
     xgb_model.fit(X_train, y_train)
-    joblib.dump(xgb_model, "xgb_model.pkl")
+    joblib.dump(xgb_model, "models/xgb_model.pkl")
 
     # ------------------ Logistic Regression ------------------
     log_model = LogisticRegression(max_iter=1000)
     log_model.fit(X_train, y_train)
-    joblib.dump(log_model, "log_model.pkl")
+    joblib.dump(log_model, "models/log_model.pkl")
 
     # ------------------ Feedforward Neural Network ------------------
     ffnn_model = Sequential([
@@ -88,7 +88,8 @@ def train():
         callbacks=[EarlyStopping(monitor="val_loss", patience=3, restore_best_weights=True)],
         verbose=0,
     )
-    ffnn_model.save("ffnn_model.keras", include_optimizer=False)
+    # Saved as plain arrays, so the app can run the network without TensorFlow
+    np.savez("models/ffnn_model.npz", *ffnn_model.get_weights())
 
     # ------------------ Evaluation ------------------
     def probabilities(X):

@@ -1,15 +1,25 @@
-import os
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
-
 import json
 from functools import lru_cache
 
 import joblib
 import numpy as np
 import pandas as pd
-from tensorflow.keras.models import load_model
 
 from features import AGE_CATEGORIES, FEATURES, validate
+
+
+def load_network():
+    with np.load("models/ffnn_model.npz") as saved:
+        return [saved[name] for name in saved.files]  # weights and bias of each layer in turn
+
+
+def run_network(weights, X):
+    """The neural network from train_models.py. Dropout is only used while training."""
+    for i in range(0, len(weights), 2):
+        X = X @ weights[i] + weights[i + 1]
+        last = i == len(weights) - 2
+        X = 1 / (1 + np.exp(-X)) if last else np.maximum(X, 0)
+    return X[:, 0]
 
 
 @lru_cache(maxsize=1)
@@ -18,13 +28,13 @@ def load_artifacts():
         with open("metrics.json") as f:
             thresholds = {name: m["threshold"] for name, m in json.load(f).items()}
         models = {
-            "Random Forest": joblib.load("rf_model.pkl"),
-            "XGBoost": joblib.load("xgb_model.pkl"),
-            "Logistic Regression": joblib.load("log_model.pkl"),
+            "Random Forest": joblib.load("models/rf_model.pkl"),
+            "XGBoost": joblib.load("models/xgb_model.pkl"),
+            "Logistic Regression": joblib.load("models/log_model.pkl"),
         }
         models["Random Forest"].n_jobs = 1  # starting threads is slower for small inputs
-        return joblib.load("preprocessor.pkl"), models, load_model("ffnn_model.keras"), thresholds
-    except (FileNotFoundError, ValueError) as e:
+        return joblib.load("models/preprocessor.pkl"), models, load_network(), thresholds
+    except FileNotFoundError as e:
         raise RuntimeError(
             "Trained models not found. Run data_preprocessing.py, then train_models.py."
         ) from e
@@ -32,15 +42,18 @@ def load_artifacts():
 
 @lru_cache(maxsize=1)
 def load_background():
-    return joblib.load("background.pkl")
+    return joblib.load("models/background.pkl")
 
 
 def probabilities(people):
-    """Heart disease probability for each row, from each model and their average."""
-    preprocessor, sklearn_models, ffnn_model, _ = load_artifacts()
-    X = preprocessor.transform(people[FEATURES]).astype("float32")
+    """Heart disease probability for each person, from each model and their average."""
+    return model_probabilities(load_artifacts()[0].transform(people[FEATURES]).astype("float32"))
+
+
+def model_probabilities(X):
+    _, sklearn_models, network, _ = load_artifacts()
     result = {name: model.predict_proba(X)[:, 1] for name, model in sklearn_models.items()}
-    result["Feedforward Neural Network"] = np.asarray(ffnn_model(X, training=False))[:, 0]
+    result["Feedforward Neural Network"] = run_network(network, X)
     result["Ensemble"] = np.mean(list(result.values()), axis=0)
     return result
 

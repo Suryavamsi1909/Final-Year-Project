@@ -1,9 +1,10 @@
-# numpy 2.4+ does not work with TensorFlow 2.22
+# What the app needs. To train the models or run the tests, install requirements-train.txt.
 numpy==2.3.5
 pandas==3.1.2
 scikit-learn==1.10.0
-xgboost==3.5.0
-tensorflow==2.22.1
+# The CPU build is much smaller, but is not made for every system
+xgboost-cpu==3.5.0; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost==3.5.0; sys_platform != "linux" or platform_machine != "x86_64"
 joblib==1.6.0
 streamlit==1.69.0
 fpdf2==2.9.0
