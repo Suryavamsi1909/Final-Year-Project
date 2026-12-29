@@ -1,0 +1,62 @@
+<div class="app" data-theme="dark">
+  <header class="top">
+    <p class="brand">CardioCare</p>
+    <button class="quiet" id="theme" type="button">Light theme</button>
+  </header>
+
+  <main class="ask">
+    <section class="stage" aria-label="Your estimate">
+      <div class="heart"><canvas id="heart" aria-hidden="true"></canvas></div>
+      <div class="says">
+        <h1 aria-hidden="true"><span id="number">86</span> in 1,000 <span id="who"></span></h1>
+        <p id="next"></p>
+        <p class="visually-hidden" id="spoken" aria-live="polite"></p>
+        <div class="actions">
+          <button class="solid" id="more" type="button" hidden>See what shapes it</button>
+          <button class="quiet" id="pause" type="button" >Pause heartbeat</button>
+        </div>
+      </div>
+    </section>
+    <form class="questions" id="questions" novalidate></form>
+  </main>
+
+  <section class="results" id="results" tabindex="-1" aria-label="What shapes your number" hidden>
+    <div class="block">
+      <div class="intro">
+        <h2>What shapes your number</h2>
+        <p>Each bar shows how many people per 1,000 an answer adds or takes away, compared with leaving it blank. This shows how the estimate works, not what causes heart disease.</p>
+      </div>
+      <ul class="effects" id="effects"></ul>
+    </div>
+    <div class="block">
+      <div class="intro">
+        <h2>Your answers at other ages</h2>
+        <p id="ages-text"></p>
+      </div>
+      <div class="ages" id="ages" role="img"></div>
+    </div>
+    <div class="block">
+      <div class="intro">
+        <h2>Four models, one estimate</h2>
+        <p>Your number is the average of four models. When they sit close together, they agree about you.</p>
+      </div>
+      <ul class="models" id="models"></ul>
+    </div>
+    <div class="block">
+      <div class="intro">
+        <h2>How far to trust it</h2>
+      </div>
+      <div class="trust">
+        <p id="trust"></p>
+        <p id="note"></p>
+        <p>The data comes from a 2020 phone survey of US adults who described their own health. It has no blood pressure, cholesterol or ECG readings, so a doctor can tell you far more than this page.</p>
+        <div class="actions">
+          <button class="solid" id="download" type="button">Download report</button>
+          <button class="quiet" id="restart" type="button">Clear my answers</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>This is a student project, not a medical diagnosis. If you have chest pain or trouble breathing, get emergency help now.</footer>
+</div>

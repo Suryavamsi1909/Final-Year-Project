@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from tensorflow.keras.models import load_model
 
-from features import FEATURES, validate
+from features import AGE_CATEGORIES, FEATURES, validate
 
 
 @lru_cache(maxsize=1)
@@ -17,43 +17,73 @@ def load_artifacts():
     try:
         with open("metrics.json") as f:
             thresholds = {name: m["threshold"] for name, m in json.load(f).items()}
-        return (
-            joblib.load("preprocessor.pkl"),
-            {
-                "Random Forest": joblib.load("rf_model.pkl"),
-                "XGBoost": joblib.load("xgb_model.pkl"),
-                "Logistic Regression": joblib.load("log_model.pkl"),
-            },
-            load_model("ffnn_model.keras"),
-            thresholds,
-        )
+        models = {
+            "Random Forest": joblib.load("rf_model.pkl"),
+            "XGBoost": joblib.load("xgb_model.pkl"),
+            "Logistic Regression": joblib.load("log_model.pkl"),
+        }
+        models["Random Forest"].n_jobs = 1  # starting threads is slower for small inputs
+        return joblib.load("preprocessor.pkl"), models, load_model("ffnn_model.keras"), thresholds
     except (FileNotFoundError, ValueError) as e:
         raise RuntimeError(
             "Trained models not found. Run data_preprocessing.py, then train_models.py."
         ) from e
 
 
+@lru_cache(maxsize=1)
+def load_background():
+    return joblib.load("background.pkl")
+
+
+def probabilities(people):
+    """Heart disease probability for each row, from each model and their average."""
+    preprocessor, sklearn_models, ffnn_model, _ = load_artifacts()
+    X = preprocessor.transform(people[FEATURES]).astype("float32")
+    result = {name: model.predict_proba(X)[:, 1] for name, model in sklearn_models.items()}
+    result["Feedforward Neural Network"] = np.asarray(ffnn_model(X, training=False))[:, 0]
+    result["Ensemble"] = np.mean(list(result.values()), axis=0)
+    return result
+
+
 def predict(sample_input: dict):
     """Return {model name: {"label", "probability" in %, "threshold" in %}}."""
     validate(sample_input)
-    preprocessor, sklearn_models, ffnn_model, thresholds = load_artifacts()
-    X = preprocessor.transform(pd.DataFrame([sample_input])[FEATURES]).astype("float32")
-
-    probabilities = {
-        name: float(model.predict_proba(X)[0][1]) for name, model in sklearn_models.items()
-    }
-    probabilities["Feedforward Neural Network"] = float(ffnn_model.predict(X, verbose=0)[0][0])
-    # Ensemble prediction (average probability)
-    probabilities["Ensemble"] = float(np.mean(list(probabilities.values())))
-
+    thresholds = load_artifacts()[3]
     return {
         name: {
-            "label": "High Risk" if p >= thresholds[name] else "Low Risk",
-            "probability": round(p * 100, 2),
+            "label": "High Risk" if p[0] >= thresholds[name] else "Low Risk",
+            "probability": round(float(p[0]) * 100, 2),
             "threshold": round(thresholds[name] * 100, 2),
         }
-        for name, p in probabilities.items()
+        for name, p in probabilities(pd.DataFrame([sample_input])).items()
     }
+
+
+def fill_in(known):
+    """One row per possible person: known answers fixed, the rest from real people."""
+    if len(known) == len(FEATURES):
+        return pd.DataFrame([known])
+    return load_background().assign(**known)
+
+
+def estimate(known):
+    """Average probability for people who share the known answers."""
+    return float(probabilities(fill_in(known))["Ensemble"].mean())
+
+
+def explain(known):
+    """How far each answer moves the estimate, compared with leaving it blank."""
+    without = [fill_in({k: v for k, v in known.items() if k != name}) for name in known]
+    p = probabilities(pd.concat([fill_in(known), *without], ignore_index=True))["Ensemble"]
+    blank = p[1:].reshape(len(known), -1).mean(axis=1)
+    effects = {name: float(p[0] - b) for name, b in zip(known, blank)}
+    return dict(sorted(effects.items(), key=lambda item: -abs(item[1])))
+
+
+def by_age(known):
+    """The estimate for the same answers in every age band."""
+    people = pd.DataFrame([{**known, "AgeCategory": band} for band in AGE_CATEGORIES])
+    return dict(zip(AGE_CATEGORIES, probabilities(people)["Ensemble"].tolist()))
 
 
 if __name__ == "__main__":

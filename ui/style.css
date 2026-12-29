@@ -1,0 +1,175 @@
+/* Surgical-drape green, chosen in operating rooms as the opposite of blood red.
+   Red is used for one thing only: people with heart disease. */
+:host { display: block; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+.app {
+  --ground: #0b4440;
+  --raised: #135550;
+  --line: #3c7d75;
+  --text: #f0f8f4;
+  --soft: #b2d3ca;
+  --person: #5b9b90;
+  --red: #ff6e5c;
+  --cutoff: #f0f8f4;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--text);
+  font: 350 17px/1.55 Lexend, Verdana, sans-serif;
+  transition: background-color .4s, color .4s;
+}
+.app[data-theme="light"] {
+  --ground: #dcebe5;
+  --raised: #cbe0d8;
+  --line: #7fa89e;
+  --text: #0a3a36;
+  --soft: #3a645e;
+  --person: #93bab0;
+  --red: #cf2a20;
+  --cutoff: #0a3a36;
+}
+
+h1, h2 { font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
+h2 { font-size: 34px; line-height: 1.12; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.top, .ask, .results, footer { max-width: 1360px; margin-inline: auto; padding-inline: 48px; }
+.top { display: flex; justify-content: space-between; align-items: center; height: 80px; }
+.brand { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+
+.solid, .quiet { border-radius: 99px; min-height: 48px; padding: 0 24px; font-weight: 600; }
+.solid { background: var(--text); color: var(--ground); border: 0; }
+.solid:hover { background: var(--soft); }
+.quiet { background: none; border: 1.5px solid var(--line); }
+.quiet:hover { border-color: var(--text); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- The heart and the questions ---------- */
+.ask { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 88px; }
+.stage {
+  position: sticky; top: 0; align-self: start; height: calc(100vh - 80px); min-height: 600px;
+  display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-bottom: 32px;
+}
+.heart { flex: 0 1 520px; min-height: 0; }
+.heart canvas { display: block; width: 100%; height: 100%; }
+.says h1 { font-size: clamp(32px, 3.3vw, 46px); line-height: 1.08; max-width: 17em; }
+#number { font-variant-numeric: tabular-nums; }
+.says p { margin: 12px 0 20px; color: var(--soft); max-width: 34em; min-height: 3em; }
+
+.questions { padding: 40px 0 120px; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+.group + .group { margin-top: 88px; }
+.group > h2 { margin-bottom: 36px; }
+.question + .question { margin-top: 40px; }
+.question legend, .question .label { display: block; padding: 0; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.hint { color: var(--soft); font-size: 16px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.choice { position: relative; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choice span {
+  display: grid; place-items: center; min-width: 76px; min-height: 48px; padding: 8px 20px;
+  border: 1.5px solid var(--line); border-radius: 99px; transition: background-color .15s, border-color .15s;
+}
+.choice input:hover + span { border-color: var(--text); }
+.choice input:checked + span { background: var(--text); border-color: var(--text); color: var(--ground); font-weight: 600; }
+.choice input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.pair { display: flex; gap: 40px; flex-wrap: wrap; }
+.pair .question { margin-top: 0; }
+.field { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+.field input {
+  width: 118px; height: 56px; padding: 0 16px; background: var(--raised);
+  border: 0; border-bottom: 2px solid var(--line); border-radius: 10px 10px 0 0;
+  font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; appearance: textfield;
+}
+.field input::-webkit-inner-spin-button { display: none; }
+.field input:focus { border-bottom-color: var(--text); outline: none; box-shadow: 0 2px 0 var(--text); }
+.field span { color: var(--soft); }
+.problem { margin-top: 8px; font-size: 16px; font-weight: 600; }
+
+.slide { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; margin-top: 8px; }
+.slide output { min-width: 150px; font-size: 18px; color: var(--soft); }
+.slide output b { font-size: 34px; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+input[type="range"] { appearance: none; width: 100%; height: 48px; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(var(--text) 0 0) 0 / var(--fill, 0%) 100% no-repeat var(--line); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(var(--text) 0 0) 0 / var(--fill, 0%) 100% no-repeat var(--line); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: var(--text); border: 0; }
+input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: var(--text); border: 0; }
+.unset input[type="range"]::-webkit-slider-thumb { background: var(--ground); border: 3px solid var(--text); }
+.unset input[type="range"]::-moz-range-thumb { background: var(--ground); border: 3px solid var(--text); box-sizing: border-box; }
+
+/* ---------- Results ---------- */
+.results { padding-top: 40px; padding-bottom: 80px; outline: none; }
+.block { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px 88px; padding-block: 64px; }
+.intro p { margin-top: 14px; color: var(--soft); }
+ul { list-style: none; padding: 0; }
+
+.effects li { display: grid; grid-template-columns: 230px 1fr 52px; align-items: center; gap: 16px; min-height: 54px; }
+.effects .what { line-height: 1.2; }
+.effects .what b { font-weight: 600; }
+.effects .what span { display: block; font-size: 15px; color: var(--soft); }
+.track { position: relative; height: 18px; }
+.track i { position: absolute; top: 0; bottom: 0; background: var(--person); border-radius: 3px; }
+.track i.adds { background: var(--red); }
+.effects .change { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.ages { position: relative; display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; height: 340px; }
+.age { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.age b { font-weight: 400; font-size: 16px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.age i { width: 100%; background: var(--person); border-radius: 4px 4px 0 0; margin-top: 4px; }
+.age span { height: 28px; padding-top: 6px; font-size: 12.5px; color: var(--soft); white-space: nowrap; }
+.age.you i { background: var(--red); }
+.age.you b { font-weight: 700; font-size: 22px; color: var(--text); }
+.age.you span { color: var(--text); font-weight: 700; }
+
+.models li { display: grid; grid-template-columns: 230px 1fr 52px; align-items: center; gap: 16px; height: 56px; line-height: 1.2; }
+.models .rail { position: relative; height: 2px; background: var(--line); }
+.models .rail i { position: absolute; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--red); }
+.models .rail u { position: absolute; top: -27px; height: 57px; width: 2px; margin-left: -1px; background: var(--text); }
+.models .count { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.trust p { max-width: 36em; margin-bottom: 18px; }
+.trust p:first-child { font-size: 24px; line-height: 1.4; }
+.trust .actions { margin-top: 32px; }
+
+footer { padding-block: 32px 48px; color: var(--soft); font-size: 16px; }
+
+/* ---------- Smaller screens: the heart stays in view while you answer ---------- */
+@media (max-width: 960px) {
+  .top, .ask, .results, footer { padding-inline: 20px; }
+  .top { height: 64px; }
+  .ask { display: block; }
+  .stage {
+    z-index: 2; height: auto; min-height: 0; margin-inline: -20px; padding: 10px 20px 14px;
+    display: grid; grid-template-columns: 148px 1fr; align-items: center; gap: 18px; background: var(--ground);
+    border-bottom: 1.5px solid var(--line);
+  }
+  .heart { height: 140px; }
+  .says h1 { font-size: 21px; line-height: 1.18; letter-spacing: -.01em; }
+  .says p { margin: 6px 0 0; font-size: 15px; line-height: 1.35; min-height: 0; }
+  .says .actions { margin-top: 10px; }
+  .says .actions button { min-height: 40px; padding-inline: 16px; font-size: 15px; }
+  #more:not([hidden]) + #pause { display: none; }
+  h2 { font-size: 28px; }
+  .questions { padding: 36px 0 72px; }
+  .group + .group { margin-top: 64px; }
+  .question { scroll-margin-top: 200px; }
+  .slide { gap: 14px; }
+  .slide output { min-width: 112px; font-size: 16px; }
+  .slide output b { font-size: 28px; }
+  .block { grid-template-columns: minmax(0, 1fr); padding-block: 40px; }
+  .effects li, .models li { grid-template-columns: 128px 1fr 44px; gap: 12px; }
+  .models li { font-size: 16px; }
+  .ages { gap: 3px; height: 260px; }
+  .age b { font-size: 12px; }
+  .age.you b { font-size: 17px; }
+  .age span { font-size: 0; }
+  .age.you span, .age:first-child span, .age:last-child span { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

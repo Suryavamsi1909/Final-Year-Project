@@ -2,9 +2,12 @@ import joblib
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
-from features import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES
+from features import AGE_CATEGORIES, CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES
+
+UNORDERED_FEATURES = [name for name in CATEGORICAL_FEATURES if name != "AgeCategory"]
 
 
 class DataProcessor:
@@ -12,16 +15,23 @@ class DataProcessor:
         self.df = pd.read_csv(file_path)
         self.preprocessor = ColumnTransformer(
             transformers=[
+                # Age bands have an order, so they become one rising number. train_models.py
+                # relies on age being the first column.
+                (
+                    "age",
+                    make_pipeline(OrdinalEncoder(categories=[AGE_CATEGORIES]), StandardScaler()),
+                    ["AgeCategory"],
+                ),
                 ("num", StandardScaler(), NUMERIC_FEATURES),
                 (
                     "cat",
                     OneHotEncoder(
-                        categories=list(CATEGORICAL_FEATURES.values()),
+                        categories=[CATEGORICAL_FEATURES[name] for name in UNORDERED_FEATURES],
                         drop="first",
                         handle_unknown="error",
                         sparse_output=False,
                     ),
-                    list(CATEGORICAL_FEATURES),
+                    UNORDERED_FEATURES,
                 ),
             ]
         )
@@ -36,6 +46,9 @@ class DataProcessor:
         X_train, X_val, y_train, y_val = train_test_split(
             X_rest, y_rest, test_size=0.2, random_state=42, stratify=y_rest
         )
+
+        # Real people who stand in for questions a visitor has not answered yet
+        joblib.dump(X_train.sample(400, random_state=42).reset_index(drop=True), "background.pkl")
 
         # Fit on the training rows only, so nothing leaks from the other two sets
         X_train = self.preprocessor.fit_transform(X_train).astype("float32")
